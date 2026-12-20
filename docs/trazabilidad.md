@@ -2,7 +2,7 @@
 
 Esta tabla verifica que cada requisito del PDF del caso (*Taller de Arquitectura Big Data: DataLandia Metropolitan*) tenga su lugar en la documentación de la Entrega 1.
 
-## Tarea del caso (sección 6 del PDF)
+## Tarea del caso
 
 | # | Tarea del caso | Dónde se cubre |
 | --- | --- | --- |
@@ -15,7 +15,7 @@ Esta tabla verifica que cada requisito del PDF del caso (*Taller de Arquitectura
 | 7 | Escalabilidad y fiabilidad | `entrega1/05-stack-y-escalabilidad.md` y `entrega1/07-drp-ha.md` |
 | 8 | Tecnologías de código abierto | `entrega1/05-stack-y-escalabilidad.md` (columna de licencia) |
 
-## Criterios de evaluación del caso (sección 7 del PDF)
+## Criterios de evaluación del caso
 
 | Criterio | Pregunta del caso | Dónde se responde |
 | --- | --- | --- |
