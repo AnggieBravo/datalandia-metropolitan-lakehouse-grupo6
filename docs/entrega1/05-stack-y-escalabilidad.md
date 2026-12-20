@@ -2,6 +2,17 @@
 
 El núcleo es open source y GCP aporta la infraestructura gestionada. Así se respeta el requisito de estándares abiertos del caso y se puede replicar la plataforma en otras regiones metropolitanas con infraestructura como código (OpenTofu).
 
+## Qué aporta Google Cloud
+
+La plataforma corre íntegramente sobre Google Cloud:
+
+- **GKE** aloja Kafka, Flink, Valkey y las APIs.
+- **Cloud Storage** guarda el Lakehouse (bronce, plata y oro).
+- **Dataproc** ejecuta Spark en lotes, con VMs Spot para abaratar.
+- **BigQuery** responde las consultas de los tableros.
+- **Cloud Composer**, **Memorystore**, **Cloud Run**, **Datastream** y **Pub/Sub** son las versiones administradas de varias piezas, y se pueden usar en lugar de las open source.
+- **Cloud KMS** e **IAM** protegen el acceso y el cifrado.
+
 ## Stack por capa
 
 | Capa | Tecnología | Licencia | Dónde corre en GCP |
