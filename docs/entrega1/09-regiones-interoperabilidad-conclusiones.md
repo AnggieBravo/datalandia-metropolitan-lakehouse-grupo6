@@ -1,6 +1,6 @@
 # 9. Escalabilidad a otras regiones, interoperabilidad y conclusiones
 
-La plataforma se despliega en otra región metropolitana cambiando un parámetro, porque toda la infraestructura está descrita como código y ningún componente depende de un servicio exclusivo de GCP. El caso valora este punto de forma especial.
+La plataforma se despliega en otra región metropolitana cambiando un parámetro, porque toda la infraestructura está descrita como código y ningún componente depende de un servicio exclusivo de GCP. Es un punto clave para el negocio de la empresa.
 
 ## Cómo se replica en otra región
 
@@ -22,9 +22,9 @@ La plataforma se despliega en otra región metropolitana cambiando un parámetro
 
 Todo acceso usa OAuth 2.0 con tokens JWT, límites de tasa por cliente y versionado de rutas (`/v1`). Las agencias reciben solo los tópicos y las tablas de su jurisdicción.
 
-## Criterios de evaluación del caso
+## Las preguntas clave del caso
 
-| Criterio | Respuesta de la arquitectura | Documento |
+| Tema | Respuesta de la arquitectura | Documento |
 | --- | --- | --- |
 | Escalabilidad: desfile en el condado central | Pre-escalado programado, contrapresión en Kafka, 6 veces el promedio absorbido | `05-stack-y-escalabilidad.md` |
 | Fiabilidad: falla de un sensor OART | Detección por temporizador, respaldo con horario y sensores vecinos | `07-drp-ha.md` |

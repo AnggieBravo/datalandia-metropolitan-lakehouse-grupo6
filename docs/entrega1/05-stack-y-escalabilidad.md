@@ -1,6 +1,6 @@
 # 5. Stack tecnológico y escalabilidad
 
-El núcleo es open source y GCP aporta la infraestructura gestionada. Esto cumple la exigencia de estándares abiertos del caso y permite replicar la plataforma en otras regiones metropolitanas con infraestructura como código (OpenTofu).
+El núcleo es open source y GCP aporta la infraestructura gestionada. Así se respeta el requisito de estándares abiertos del caso y se puede replicar la plataforma en otras regiones metropolitanas con infraestructura como código (OpenTofu).
 
 ## Stack por capa
 

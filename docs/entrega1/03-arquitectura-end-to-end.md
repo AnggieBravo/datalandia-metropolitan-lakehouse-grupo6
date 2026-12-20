@@ -1,6 +1,6 @@
 # 3. Diagrama de arquitectura end-to-end
 
-Los datos fluyen por cinco capas: Fuentes, Ingesta, Cómputo, Almacenamiento y Exposición. El Lakehouse Iceberg es el punto donde el streaming y el batch se encuentran. GitHub dibuja el diagrama de abajo directamente.
+Los datos fluyen por cinco capas: Fuentes, Ingesta, Cómputo, Almacenamiento y Exposición. El Lakehouse Iceberg es el punto donde el streaming y el batch se encuentran.
 
 ```mermaid
 flowchart TB
