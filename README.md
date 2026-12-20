@@ -2,13 +2,20 @@
 
 > Convertir millones de señales de la ciudad en decisiones de tránsito en tiempo real
 
-Proyecto final del curso **Taller de Arquitectura Big Data**, Grupo 6.
+![Estado](https://img.shields.io/badge/Entrega%201-dise%C3%B1o%20de%20arquitectura-1e9e5a)
+![Kafka](https://img.shields.io/badge/Apache%20Kafka-231F20?logo=apachekafka&logoColor=white)
+![Flink](https://img.shields.io/badge/Apache%20Flink-E6526F?logo=apacheflink&logoColor=white)
+![Spark](https://img.shields.io/badge/Apache%20Spark-E25A1C?logo=apachespark&logoColor=white)
+![Iceberg](https://img.shields.io/badge/Apache%20Iceberg-3b82c4)
+![Google Cloud](https://img.shields.io/badge/Google%20Cloud-4285F4?logo=googlecloud&logoColor=white)
 
-## El reto
+Proyecto final del curso **Taller de Arquitectura Big Data** (UTEC, Sección 1), Grupo 6.
+
+## 🚦 El reto
 
 **Lumina** es la autoridad de tránsito unificada de **DataLandia Metropolitan**. Cada día recibe datos de buses y apps con GPS, sensores de tráfico, mapas, eventos y registros históricos. Esos datos llegan de formas distintas y a velocidades distintas, y hoy no se pueden cruzar para decidir a tiempo. Lumina necesita una plataforma que los junte, los ordene y los ponga al servicio de quienes operan la ciudad.
 
-## Nuestra propuesta
+## 💡 Nuestra propuesta
 
 Una plataforma de datos tipo **Lakehouse**, construida con tecnologías abiertas (Kafka, Flink, Spark, Apache Iceberg) y ejecutada sobre **Google Cloud**. Usamos software abierto para no depender de un solo proveedor, y la nube para no tener que operar servidores propios.
 
@@ -19,7 +26,29 @@ Con ella, Lumina puede:
 - **Informar a la gerencia:** reportes operativos para ver qué pasó y dónde mejorar.
 - **Anticipar fallas:** mantenimiento predictivo de flota y sensores antes de que fallen.
 
-## Los números que sostienen el diseño
+## 🗺️ Vista general
+
+```mermaid
+flowchart LR
+  F["<b>Fuentes</b><br/>GPS y apps<br/>Sensores IoT y OART<br/>Mapas y eventos<br/>Históricos y censo"]
+  I["<b>Ingesta</b><br/>VerneMQ<br/>Apache Kafka<br/>Debezium<br/>Airflow"]
+  C["<b>Cómputo</b><br/>Apache Flink<br/>Apache Spark<br/>dbt"]
+  A["<b>Almacenamiento</b><br/>Lakehouse Iceberg<br/>Valkey y PostGIS<br/>BigQuery"]
+  E["<b>Exposición</b><br/>API REST<br/>WebSockets<br/>Superset y Grafana"]
+  F --> I --> C --> A --> E
+  classDef src fill:#e8f1fd,stroke:#4285f4,color:#1a1a1a
+  classDef proc fill:#fff4e0,stroke:#f5a623,color:#1a1a1a
+  classDef store fill:#e6f6ec,stroke:#1e9e5a,color:#1a1a1a
+  classDef out fill:#f3e8fd,stroke:#8e44ad,color:#1a1a1a
+  class F src
+  class I,C proc
+  class A store
+  class E out
+```
+
+El diagrama completo, con todos los flujos, está en el [documento 3](docs/entrega1/03-arquitectura-end-to-end.md).
+
+## 📊 Los números que sostienen el diseño
 
 Son supuestos propios del equipo, explicados en el informe.
 
@@ -31,7 +60,7 @@ Son supuestos propios del equipo, explicados en el informe.
 | Costo mensual de operación | cerca de USD 8.300 |
 | Costo por viaje procesado | cerca de USD 0,0003 |
 
-## Cómo está construida
+## 🧱 Cómo está construida
 
 | Capa | Qué hace | Tecnología |
 | --- | --- | --- |
@@ -42,7 +71,7 @@ Son supuestos propios del equipo, explicados en el informe.
 | Exposición | Entrega la información a las personas y aplicaciones | FastAPI, WebSockets, Superset, Grafana |
 | Seguridad y operación | Protege, monitorea y recupera | IAM, cifrado, Prometheus, OpenTofu |
 
-## Qué hay en este repositorio
+## 📂 Qué hay en este repositorio
 
 El informe completo de la arquitectura está en [`docs/entrega1`](docs/entrega1/README.md):
 
@@ -58,11 +87,11 @@ El informe completo de la arquitectura está en [`docs/entrega1`](docs/entrega1/
 
 Si prefieres empezar por el diagrama, abre el documento 3.
 
-## Datos de referencia
+## 🔎 Datos de referencia
 
 Para probar el diseño usamos conjuntos públicos de movilidad: NYC TLC Trip Record Data, Uber Movement, Array of Things y el censo del INE de Chile. Se asignan a una tabla de zonas de DataLandia para poder cruzarlos.
 
-## Equipo (Grupo 6)
+## 👥 Equipo (Grupo 6)
 
 - Anggie Bravo
 - Heidi Guevara
