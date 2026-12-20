@@ -9,7 +9,7 @@
 ![Iceberg](https://img.shields.io/badge/Apache%20Iceberg-3b82c4)
 ![Google Cloud](https://img.shields.io/badge/Google%20Cloud-4285F4?logo=googlecloud&logoColor=white)
 
-Proyecto final del curso **Taller de Arquitectura Big Data** (UTEC, Sección 1), Grupo 6.
+Proyecto final del curso **Taller de Arquitectura Big Data**, Grupo 6.
 
 ## 🚦 El reto
 
