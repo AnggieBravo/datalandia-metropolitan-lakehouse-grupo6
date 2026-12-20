@@ -1,0 +1,31 @@
+# Secretos y credenciales (NUNCA subir)
+.env
+*.pem
+*-sa-key.json
+credentials*.json
+service-account*.json
+
+# OpenTofu / Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+*.tfvars
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Datos pesados (solo muestras pequeñas en data/sample/)
+data/raw/
+data/tmp/
+*.parquet.gz
+
+# Sistema
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
