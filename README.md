@@ -1,70 +1,68 @@
-# DataLandia Metropolitan — Lumina Smart Mobility Data Lakehouse (Grupo 6)
+# DataLandia Metropolitan — Plataforma de datos para movilidad inteligente
 
-Back-end de datos para **Lumina**, la autoridad de tránsito unificada de **DataLandia Metropolitan** (caso *Transporte y Movilidad Urbana — Smart Mobility*).
-Proyecto final del curso **Taller de Arquitectura Big Data** (UTEC, Sección 1).
+> Convertir millones de señales de la ciudad en decisiones de tránsito en tiempo real
 
-Propuesta: un **Lakehouse open source** (Kafka + Flink + Spark + Apache Iceberg) corriendo sobre **GCP**, que sirve las cuatro verticales del caso: decisiones en tiempo real, planes diarios, informes operativos (OLAP) y mantenimiento predictivo.
+Proyecto final del curso **Taller de Arquitectura Big Data** (UTEC, Sección 1), Grupo 6.
 
-**Estado actual: Entrega 1** (Examen + Proyecto Parte 1).
+## El reto
 
-## Equipo
+**Lumina** es la autoridad de tránsito unificada de **DataLandia Metropolitan**. Cada día recibe datos de buses y apps con GPS, sensores de tráfico, mapas, eventos y registros históricos. Esos datos llegan de formas distintas y a velocidades distintas, y hoy no se pueden cruzar para decidir a tiempo. Lumina necesita una plataforma que los junte, los ordene y los ponga al servicio de quienes operan la ciudad.
 
-| Integrante | Usuario de GitHub |
+## Nuestra propuesta
+
+Una plataforma de datos tipo **Lakehouse**, construida con tecnologías abiertas (Kafka, Flink, Spark, Apache Iceberg) y ejecutada sobre **Google Cloud**. Usamos software abierto para no depender de un solo proveedor, y la nube para no tener que operar servidores propios.
+
+Con ella, Lumina puede:
+
+- **Reaccionar en tiempo real:** detectar congestión o incidentes y ajustar rutas mientras ocurren.
+- **Planificar cada día:** preparar la operación del día siguiente con los datos del anterior.
+- **Informar a la gerencia:** reportes operativos para ver qué pasó y dónde mejorar.
+- **Anticipar fallas:** mantenimiento predictivo de flota y sensores antes de que fallen.
+
+## Los números que sostienen el diseño
+
+Son supuestos propios del equipo, explicados en el informe.
+
+| Concepto | Valor |
 | --- | --- |
-| _(completar)_ | |
-| _(completar)_ | |
-| _(completar)_ | |
+| Viajes por día | 1.000.000 |
+| Mensajes por segundo | 10.000 en promedio, 60.000 en un desfile |
+| Datos acumulados en el primer año | cerca de 95 TB |
+| Costo mensual de operación | cerca de USD 8.300 |
+| Costo por viaje procesado | cerca de USD 0,0003 |
 
-## Arquitectura por capas
+## Cómo está construida
 
-| Capa | Tecnología | Notas |
+| Capa | Qué hace | Tecnología |
 | --- | --- | --- |
-| Fuentes | GPS y apps, sensores IoT y OART, mapas y eventos, históricos y censo | Streaming y batch |
-| Ingesta | Gateway MQTT (VerneMQ), Apache Kafka, Debezium, Airflow + Spark | Tópicos por dominio, esquemas Avro |
-| Cómputo | Apache Flink (tiempo real), Apache Spark (batch y ML), dbt, Great Expectations | Procesamiento híbrido |
-| Almacenamiento | Apache Iceberg en Cloud Storage (bronce, plata, oro), Valkey, PostGIS, Trino + BigQuery | Lakehouse como fuente de verdad |
-| Exposición | FastAPI (REST), WebSockets, Superset y Grafana | OpenAPI, OAuth 2.0 |
-| Transversal | IAM y cifrado, catálogo y enmascaramiento, Prometheus, OpenTofu sobre GKE | |
+| Fuentes | Entregan los datos | GPS y apps, sensores IoT y OART, mapas y eventos, históricos y censo |
+| Ingesta | Recibe los datos, en vivo o por lotes | VerneMQ, Apache Kafka, Debezium, Airflow |
+| Cómputo | Limpia, cruza y analiza | Apache Flink (tiempo real), Apache Spark (lotes y modelos), dbt |
+| Almacenamiento | Guarda los datos en tres niveles de calidad: bronce, plata y oro | Apache Iceberg en Cloud Storage, Valkey, PostGIS, BigQuery |
+| Exposición | Entrega la información a las personas y aplicaciones | FastAPI, WebSockets, Superset, Grafana |
+| Seguridad y operación | Protege, monitorea y recupera | IAM, cifrado, Prometheus, OpenTofu |
 
-## Entrega 1: dónde está cada requisito
+## Qué hay en este repositorio
 
-| Parte | Requisito de la rúbrica | Documento |
-| --- | --- | --- |
-| Examen | Justificación del stack tecnológico | [05-stack-y-escalabilidad](docs/entrega1/05-stack-y-escalabilidad.md) |
-| Examen | Escalabilidad y performance en picos de demanda | [05-stack-y-escalabilidad](docs/entrega1/05-stack-y-escalabilidad.md) |
-| Examen | Justificación económica y optimización de costos | [06-costos](docs/entrega1/06-costos.md) |
-| Examen | Plan de recuperación y alta disponibilidad (DRP/HA) | [07-drp-ha](docs/entrega1/07-drp-ha.md) |
-| P1 | Integración multifuente (streaming y batch) | [02-fuentes-e-integracion](docs/entrega1/02-fuentes-e-integracion.md) |
-| P1 | Diagrama de arquitectura end-to-end | [03-arquitectura-end-to-end](docs/entrega1/03-arquitectura-end-to-end.md) |
-| P1 | Definición de ingesta y storage | [04-ingesta-y-storage](docs/entrega1/04-ingesta-y-storage.md) |
+El informe completo de la arquitectura está en [`docs/entrega1`](docs/entrega1/README.md):
 
-Contexto y supuestos: [01-contexto-y-supuestos](docs/entrega1/01-contexto-y-supuestos.md). Procesamiento, modelado y gobierno (diseño): [08](docs/entrega1/08-procesamiento-modelado-gobierno.md). Regiones, interoperabilidad y conclusiones: [09](docs/entrega1/09-regiones-interoperabilidad-conclusiones.md).
+1. [Contexto y supuestos](docs/entrega1/01-contexto-y-supuestos.md)
+2. [Fuentes de datos y cómo se integran](docs/entrega1/02-fuentes-e-integracion.md)
+3. [Diagrama de arquitectura de punta a punta](docs/entrega1/03-arquitectura-end-to-end.md)
+4. [Ingesta y almacenamiento](docs/entrega1/04-ingesta-y-storage.md)
+5. [Tecnologías elegidas y cómo escala en picos de demanda](docs/entrega1/05-stack-y-escalabilidad.md)
+6. [Costos](docs/entrega1/06-costos.md)
+7. [Recuperación ante desastres y alta disponibilidad](docs/entrega1/07-drp-ha.md)
+8. [Procesamiento, modelado y gobierno de datos](docs/entrega1/08-procesamiento-modelado-gobierno.md)
+9. [Otras regiones, interoperabilidad y conclusiones](docs/entrega1/09-regiones-interoperabilidad-conclusiones.md)
 
-La correspondencia entre el PDF del caso y los documentos está en [`docs/trazabilidad.md`](docs/trazabilidad.md).
+Si prefieres empezar por el diagrama, abre el documento 3.
 
-## Estructura del repositorio
+## Datos de referencia
 
-```
-.
-├── README.md
-├── docs/
-│   ├── entrega1/          # Informe de la Entrega 1 (Examen + P1)
-│   └── trazabilidad.md    # Requisitos del caso -> documento donde se cubren
-└── .gitignore
-```
+Para probar el diseño usamos conjuntos públicos de movilidad: NYC TLC Trip Record Data, Uber Movement, Array of Things y el censo del INE de Chile. Se asignan a una tabla de zonas de DataLandia para poder cruzarlos.
 
-## Hoja de ruta
+## Equipo (Grupo 6)
 
-| Entrega | Fecha | Contenido | Estado |
-| --- | --- | --- | --- |
-| 1 | 19-dic (ampliada al 20-dic, 7 pm) | Examen + P1: blueprint, ingesta y storage | **Entregada en este repo** |
-| 2 | 22-dic, 11:59 pm | P2: pipelines streaming y batch, modelo en estrella, gobierno de datos | Se agregará en `pipelines/` y `docs/entrega2/` |
-| 3 | 29-dic, 5 pm | P3: API, demo end-to-end, repositorio, slides y calculadora de consumo | Se agregará en `api/`, `infra/` y `docs/entrega3/` |
-
-## Supuestos de dimensionamiento
-
-Los volúmenes son supuestos propios, no datos del caso: 1.000.000 de viajes al día, 10.000 mensajes por segundo en promedio y 60.000 en un desfile, 300 bytes por mensaje. Detalle en [`01-contexto-y-supuestos`](docs/entrega1/01-contexto-y-supuestos.md).
-
-## Datasets de referencia
-
-NYC TLC Trip Record Data, Uber Movement (San Francisco), Array of Things y el censo del INE de Chile, tal como sugiere el enunciado del caso. Se usan como fuentes de referencia y se asignan a una tabla de zonas de DataLandia para poder cruzarlos.
+- Anggie Bravo
+- Heidi Guevara
