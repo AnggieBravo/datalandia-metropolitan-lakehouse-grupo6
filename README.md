@@ -2,7 +2,7 @@
 
 > Convertir millones de señales de la ciudad en decisiones de tránsito en tiempo real
 
-Proyecto final del curso **Taller de Arquitectura Big Data** (UTEC, Sección 1), Grupo 6.
+Proyecto final del curso **Taller de Arquitectura Big Data**, Grupo 6.
 
 ## El reto
 
