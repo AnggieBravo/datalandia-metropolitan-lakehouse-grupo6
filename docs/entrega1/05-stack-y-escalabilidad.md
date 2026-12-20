@@ -29,6 +29,8 @@ Cada componente open source tiene un servicio administrado equivalente en GCP. E
 | Función | Open source del diseño | Equivalente administrado en GCP |
 | --- | --- | --- |
 | Bus de eventos | Apache Kafka | Pub/Sub o Managed Service for Apache Kafka |
+| Entrada de sensores (MQTT) | VerneMQ | No hay un servicio MQTT administrado en GCP desde que se cerró IoT Core en 2023; se mantiene un broker en GKE conectado a Pub/Sub |
+| Captura de cambios de pagos y flota | Debezium | Datastream |
 | Streaming | Apache Flink | Dataflow (Apache Beam) |
 | Batch y ML | Apache Spark | Dataproc o Dataproc Serverless |
 | Lakehouse | Iceberg sobre Cloud Storage | Cloud Storage con tablas Iceberg de BigLake |
