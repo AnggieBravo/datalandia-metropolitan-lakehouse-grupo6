@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Lumina · Centro de Operaciones</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{--bg:#0d1b1e;--card:#132a2f;--line:#1f4047;--ink:#e9f5f2;--mut:#8fb3b0;--a:#ffb400;--b:#19d3a2;--c:#ff5d5d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 "Trebuchet MS",system-ui,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 28px;border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:22px;letter-spacing:.5px}h1 b{color:var(--a)}
+.live{font-size:13px;color:var(--b)}.live i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--b);margin-right:6px;animation:p 1s infinite}
+@keyframes p{50%{opacity:.25}}
+main{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;padding:20px 28px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h2{margin:0 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:1.2px;color:var(--mut);font-weight:600}
+.card small{color:var(--mut)}
+.kpi{grid-column:span 3}.kpi .n{font-size:38px;font-weight:700;color:var(--a);line-height:1.1}
+.s6{grid-column:span 6}.s12{grid-column:span 12}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:600}
+.tag{padding:2px 8px;border-radius:99px;font-size:11.5px;font-weight:700}.ALTA{background:var(--c);color:#200}.MEDIA{background:var(--a);color:#221900}.BAJA{background:var(--line)}
+canvas{max-height:250px}
+</style></head><body>
+<header><h1><b>LUMINA</b> · Centro de Operaciones DataLandia</h1><div class="live"><i></i><span id="ws">conectando…</span></div></header>
+<main>
+ <div class="card kpi"><h2>Solicitudes último minuto</h2><div class="n" id="k1">–</div><small id="k1s"></small></div>
+ <div class="card kpi"><h2>Espera promedio (día)</h2><div class="n" id="k2">–</div><small>minutos · 10-ene-2024</small></div>
+ <div class="card kpi"><h2>Velocidad en punta PM</h2><div class="n" id="k3">–</div><small>km/h · el caso indica 24</small></div>
+ <div class="card kpi"><h2>Alertas prioridad alta</h2><div class="n" id="k4">–</div><small>sensores sin señal en horas de alta demanda</small></div>
+ <div class="card s6"><h2>Tiempo real · solicitudes por condado (ventana de 1 min)</h2><canvas id="c1"></canvas></div>
+ <div class="card s6"><h2>Plan diario · demanda prevista por hora (01-feb-2024)</h2><canvas id="c2"></canvas></div>
+ <div class="card s6"><h2>Informe operativo · costo por km frente a conducir (USD)</h2><canvas id="c3"></canvas></div>
+ <div class="card s6"><h2>Informe operativo por condado · 10-ene-2024</h2><table id="t1"></table></div>
+ <div class="card s12"><h2>Mantenimiento proactivo · alertas priorizadas</h2><table id="t2"></table></div>
+</main>
+<script>
+const KEY='demo-lumina', H={headers:{'X-API-Key':KEY}}, get=u=>fetch(u,H).then(r=>r.json());
+const fmt=n=>n==null?'–':Number(n).toLocaleString('es-CL');
+Chart.defaults.color='#8fb3b0';Chart.defaults.borderColor='#1f4047';Chart.defaults.font.family='Trebuchet MS';Chart.defaults.animation=false;
+let ch1;
+function pintaRT(rows){ if(!rows.length)return;
+  document.getElementById('k1').textContent=fmt(rows.reduce((a,r)=>a+r.solicitudes,0));
+  document.getElementById('k1s').textContent='ventana '+rows[0].ventana.slice(11,16);
+  const d={labels:rows.map(r=>r.condado),datasets:[{label:'solicitudes',data:rows.map(r=>r.solicitudes),backgroundColor:'#19d3a2',borderRadius:6}]};
+  if(ch1){ch1.data=d;ch1.update()}else ch1=new Chart(c1,{type:'bar',data:d,options:{plugins:{legend:{display:false}}}});}
+function conecta(){const ws=new WebSocket((location.protocol=='https:'?'wss://':'ws://')+location.host+'/ws/demanda?api_key='+KEY);
+  ws.onopen=()=>document.getElementById('ws').textContent='en vivo por WebSocket';
+  ws.onmessage=e=>pintaRT(JSON.parse(e.data));ws.onclose=()=>{document.getElementById('ws').textContent='reconectando…';setTimeout(conecta,2000)}}
+conecta(); get('/v1/tiempo-real/demanda').then(pintaRT);
+get('/v1/kpi/operativo?fecha=2024-01-10').then(r=>{
+  const v=r.reduce((a,x)=>a+x.viajes,0);document.getElementById('k2').textContent=(r.reduce((a,x)=>a+x.espera_prom_min*x.viajes,0)/v).toFixed(1);
+  t1.innerHTML='<tr><th>Condado</th><th>Viajes</th><th>Espera (min)</th><th>Espera p90</th><th>Velocidad km/h</th><th>Ingreso/km</th><th>% compartido</th></tr>'+
+   r.map(x=>`<tr><td>${x.condado}</td><td>${fmt(x.viajes)}</td><td>${x.espera_prom_min}</td><td>${x.espera_p90_min}</td><td>${x.velocidad_kmh}</td><td>$${x.ingreso_por_km_usd}</td><td>${x.pct_compartido_solicitado}</td></tr>`).join('')});
+get('/v1/kpi/lumina-vs-auto').then(r=>{document.getElementById('k3').textContent=r.find(x=>x.franja=='Punta PM').velocidad_kmh;
+  new Chart(c3,{type:'bar',data:{labels:r.map(x=>x.franja),datasets:[
+   {label:'Tarifa al usuario (viaje individual)',data:r.map(x=>x.tarifa_km_usd),backgroundColor:'#ff5d5d',borderRadius:6},
+   {label:'Costo de operar el vehículo',data:r.map(x=>x.costo_operacion_km_usd),backgroundColor:'#ffb400',borderRadius:6},
+   {label:'Conducir auto propio (AAA 2024)',data:r.map(x=>x.costo_auto_km_usd),backgroundColor:'#19d3a2',borderRadius:6}]}})});
+get('/v1/plan/diario').then(r=>new Chart(c2,{data:{labels:r.map(x=>x.hora+'h'),datasets:[
+   {type:'bar',label:'viajes previstos',data:r.map(x=>x.demanda_prevista),backgroundColor:'#ffb400',borderRadius:4,yAxisID:'y'},
+   {type:'line',label:'vehículos requeridos',data:r.map(x=>x.vehiculos_requeridos),borderColor:'#19d3a2',pointRadius:0,tension:.3,yAxisID:'y'}]}}));
+get('/v1/mantenimiento/alertas?prioridad=ALTA&limite=500').then(r=>document.getElementById('k4').textContent=fmt(r.length));
+get('/v1/mantenimiento/alertas?limite=5').then(r=>t2.innerHTML='<tr><th>Activo</th><th>Condado</th><th>Fecha</th><th>Hora</th><th>Tipo</th><th>Viajes afectados en la hora</th><th>Prioridad</th></tr>'+
+   r.map(x=>`<tr><td>${x.activo_oart}</td><td style="text-align:right">${x.condado}</td><td>${x.fecha}</td><td>${x.hora}:00</td><td>${x.tipo.replace('_',' ')}</td><td>${fmt(x.viajes_en_la_hora)}</td><td><span class="tag ${x.prioridad}">${x.prioridad}</span></td></tr>`).join(''));
+</script></body></html>

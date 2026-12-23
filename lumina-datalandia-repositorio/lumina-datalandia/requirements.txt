@@ -1,0 +1,13 @@
+pyspark==3.5.3
+setuptools          # distutils para PySpark 3.5 en Python >= 3.12
+duckdb
+pyarrow
+pandas
+openpyxl
+pyshp
+fastapi
+uvicorn
+websockets
+httpx
+pytest
+apache-beam[gcp]    # solo para gcp/dataflow (no se usa en la demo local)
