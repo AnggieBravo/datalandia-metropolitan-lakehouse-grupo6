@@ -1,0 +1,50 @@
+# Catalogo de dominios de datos de Lumina (data mesh ligero sobre Dataplex).
+# Cada dominio tiene un dueno de negocio, un custodio tecnico, clasificacion y retencion.
+clasificacion:
+  pii_directa:   "identifica a una persona por si sola (telefono, medio de pago). Nunca sale de bronze sin enmascarar."
+  pii_indirecta: "identifica al combinarse (token de pasajero, origen-destino exacto con hora)."
+  interno:       "operacion y finanzas de Lumina."
+  publico:       "agregados con al menos 10 viajes por celda."
+dominios:
+  - nombre: movilidad
+    descripcion: "Solicitudes, viajes, tarifas, tiempos de espera"
+    dueno: "Gerencia de Operaciones Lumina"
+    custodio: "Equipo de ingenieria de datos"
+    productos: [fact_viaje, mart_kpi_diario_condado, mart_lumina_vs_auto, rt_demanda_condado]
+    clasificacion: pii_indirecta
+    retencion: "detalle 3 anios; agregados indefinido"
+    fuente_demo: "NYC TLC Trip Record Data"
+  - nombre: infraestructura
+    descripcion: "Telemetria de estaciones OART, vehiculos y sensores urbanos"
+    dueno: "Gerencia de Mantenimiento"
+    custodio: "Equipo IoT (proveedor Front-End)"
+    productos: [fact_telemetria_hora, mart_pdm_alertas, dim_sensor]
+    clasificacion: interno
+    retencion: "lecturas crudas 1 anio; horarias 5 anios"
+    fuente_demo: "Array of Things (Chicago)"
+  - nombre: territorio_y_poblacion
+    descripcion: "Condados, zonas, demografia"
+    dueno: "Planificacion Urbana"
+    custodio: "Equipo de ingenieria de datos"
+    productos: [dim_condado, dim_zona, mart_condado_360]
+    clasificacion: publico
+    retencion: "indefinido, versionado por censo"
+    fuente_demo: "INE Chile - Censo 2024"
+  - nombre: referencia_de_trafico
+    descripcion: "Tiempos de viaje de referencia entre zonas"
+    dueno: "Planificacion Urbana"
+    custodio: "Equipo de ingenieria de datos"
+    productos: [ref_tiempos_od]
+    clasificacion: publico
+    retencion: "indefinido"
+    fuente_demo: "Uber Movement (San Francisco, via Kaggle)"
+roles:
+  autoridad_lumina:   {ve: [todos los dominios], filas: todas,          pii: enmascarada}
+  operador_condado:   {ve: [movilidad, infraestructura], filas: su condado, pii: enmascarada}
+  analista:           {ve: [gold de todos los dominios], filas: todas,  pii: sin acceso}
+  proveedor_frontend: {ve: [API v1],                     filas: segun clave, pii: sin acceso}
+  publico:            {ve: [vistas abiertas],            filas: agregadas >= 10 viajes, pii: sin acceso}
+calidad:
+  reglas: "src/governance/data_quality.py (11 reglas: completitud, integridad, validez, unicidad, consistencia, cobertura, privacidad)"
+  cuarentena: "los registros rechazados se guardan con su motivo; nunca se borran ni detienen el flujo"
+linaje: "cada tabla bronze lleva _fuente, _archivo, _ingesta_ts; en GCP el linaje lo registra Dataplex automaticamente"
