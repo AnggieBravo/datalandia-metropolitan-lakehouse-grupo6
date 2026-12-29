@@ -1,95 +1,76 @@
-# DataLandia Metropolitan — Plataforma de datos para movilidad inteligente
+# Lumina · Plataforma de datos para DataLandia (Smart Mobility)
 
-> Convertir millones de señales de la ciudad en decisiones de tránsito en tiempo real
+Back-End inteligente de la RFP de Lumina: ingesta, procesamiento batch y streaming, modelo analítico,
+gobierno de datos y API de exposición. Todo el stack es de código abierto (Spark, Beam, Airflow, Parquet)
+y se despliega sobre servicios administrados de GCP.
 
-![Estado](https://img.shields.io/badge/Entrega%201-dise%C3%B1o%20de%20arquitectura-1e9e5a)
-![Kafka](https://img.shields.io/badge/Apache%20Kafka-231F20?logo=apachekafka&logoColor=white)
-![Flink](https://img.shields.io/badge/Apache%20Flink-E6526F?logo=apacheflink&logoColor=white)
-![Spark](https://img.shields.io/badge/Apache%20Spark-E25A1C?logo=apachespark&logoColor=white)
-![Iceberg](https://img.shields.io/badge/Apache%20Iceberg-3b82c4)
-![Google Cloud](https://img.shields.io/badge/Google%20Cloud-4285F4?logo=googlecloud&logoColor=white)
+## Qué hay en este repositorio
 
-Proyecto final del curso **Taller de Arquitectura Big Data**, Grupo 6.
+| Carpeta | Contenido | Estado |
+|---|---|---|
+| `src/ingest` | Descarga de las 4 fuentes públicas e ingesta a BRONZE | Ejecutado |
+| `src/batch` | PySpark: SILVER (limpieza + cruces), GOLD (modelo estrella + marts), plan diario con Spark ML | Ejecutado |
+| `src/streaming` | Productor de solicitudes en vivo + Spark Structured Streaming | Ejecutado |
+| `src/governance` | 11 controles de calidad, catálogo de dominios y roles | Ejecutado |
+| `src/api` + `dashboard` | API REST + WebSocket (FastAPI) y tablero | Ejecutado |
+| `tests` | 7 pruebas de reglas de negocio | Ejecutado |
+| `data/gold` · `data/serving` · `data/prep` | **Resultados ya procesados**: marts del dimensiones y marts (sin fact_viaje), tabla de servicio y extracto de la hora punta | Incluidos en el repositorio |
+| `gcp/` | Terraform, Dataflow (Beam), Composer (Airflow), BigQuery y los scripts de despliegue | Plantillas y scripts; sin comprobar en una cuenta GCP |
+| `docs/` | Calculadora de consumo y Excel con los datos de origen + guía de réplica | Documento |
 
-## 🚦 El reto
+## Desplegar en Google Cloud
 
-**Lumina** es la autoridad de tránsito unificada de **DataLandia Metropolitan**. Cada día recibe datos de buses y apps con GPS, sensores de tráfico, mapas, eventos y registros históricos. Esos datos llegan de formas distintas y a velocidades distintas, y hoy no se pueden cruzar para decidir a tiempo. Lumina necesita una plataforma que los junte, los ordene y los ponga al servicio de quienes operan la ciudad.
+Dos rutas: Cloud Shell es gratuito; Cloud Run requiere facturación. No se garantiza costo cero en una cuenta de pago.
 
-## 💡 Nuestra propuesta
+```bash
+# A) Cloud Shell — gratis y sin tarjeta. Corre dentro de la terminal de Google en el navegador.
+bash gcp/cloudshell_demo.sh
 
-Una plataforma de datos tipo **Lakehouse**, construida con tecnologías abiertas (Kafka, Flink, Spark, Apache Iceberg) y ejecutada sobre **Google Cloud**. Usamos software abierto para no depender de un solo proveedor, y la nube para no tener que operar servidores propios.
-
-Con ella, Lumina puede:
-
-- **Reaccionar en tiempo real:** detectar congestión o incidentes y ajustar rutas mientras ocurren.
-- **Planificar cada día:** preparar la operación del día siguiente con los datos del anterior.
-- **Informar a la gerencia:** reportes operativos para ver qué pasó y dónde mejorar.
-- **Anticipar fallas:** mantenimiento predictivo de flota y sensores antes de que fallen.
-
-## 🗺️ Vista general
-
-```mermaid
-flowchart LR
-  F["<b>Fuentes</b><br/>GPS y apps<br/>Sensores IoT y OART<br/>Mapas y eventos<br/>Históricos y censo"]
-  I["<b>Ingesta</b><br/>VerneMQ<br/>Apache Kafka<br/>Debezium<br/>Airflow"]
-  C["<b>Cómputo</b><br/>Apache Flink<br/>Apache Spark<br/>dbt"]
-  A["<b>Almacenamiento</b><br/>Lakehouse Iceberg<br/>Valkey y PostGIS<br/>BigQuery"]
-  E["<b>Exposición</b><br/>API REST<br/>WebSockets<br/>Superset y Grafana"]
-  F --> I --> C --> A --> E
-  classDef src fill:#e8f1fd,stroke:#4285f4,color:#1a1a1a
-  classDef proc fill:#fff4e0,stroke:#f5a623,color:#1a1a1a
-  classDef store fill:#e6f6ec,stroke:#1e9e5a,color:#1a1a1a
-  classDef out fill:#f3e8fd,stroke:#8e44ad,color:#1a1a1a
-  class F src
-  class I,C proc
-  class A store
-  class E out
+# B) Cloud Run — despliega la API y el tablero como servicio privado.
+#    Necesita la prueba gratuita de $300 de Google Cloud (no cobra durante la prueba).
+bash gcp/deploy_cloudrun.sh MI_ID_DE_PROYECTO
 ```
 
-El diagrama completo, con todos los flujos, está en el [documento 3](docs/entrega1/03-arquitectura-end-to-end.md).
+Ambas usan los resultados que ya vienen en `data/gold`, `data/serving` y `data/prep`,
+El batch no se repite. Cloud Shell reproduce la hora punta; Cloud Run muestra una copia estática de resultados. No hay conexión de streaming entre ambos servicios.
 
-## 📊 Los números que sostienen el diseño
+## Fuentes de datos (todas reales y públicas)
 
-Son supuestos propios del equipo, explicados en el informe.
+| Fuente | Qué aporta | Hace el papel de |
+|---|---|---|
+| NYC TLC Trip Record Data (enero 2024: yellow + high-volume FHV) | 22,6 M viajes con horas, zonas, distancia, tarifa, espera | Viajes y solicitudes de Lumina |
+| Uber Movement – SF Caltrain (Kaggle) | 2.084 tiempos de viaje origen-destino | Tiempos de referencia de tráfico |
+| Array of Things (Chicago) | 7,36 M lecturas de 13 nodos (1–10 ene 2018) | Sensores de estaciones OART |
+| INE Chile – Censo 2024 | Población por comuna y tramo de edad | Demografía de los 8 condados |
 
-| Concepto | Valor |
-| --- | --- |
-| Viajes por día | 1.000.000 |
-| Mensajes por segundo | 10.000 en promedio, 60.000 en un desfile |
-| Datos acumulados en el primer año | cerca de 95 TB |
-| Costo mensual de operación | cerca de USD 8.300 |
-| Costo por viaje procesado | cerca de USD 0,0003 |
+El Excel `docs/Lumina_Datos_de_Origen_y_Replicacion.xlsx` trae esos datos ya extraídos, con el enlace
+exacto de cada fuente, su huella SHA-256 y los resultados que deben salir al repetir el proceso.
 
-## 🧱 Cómo está construida
+Como son ciudades distintas, el cruce usa una tabla de equivalencias declarada en `src/common/config.py`
+(zona → condado, nodo → condado, destino → condado, provincia → condado). Es una simulación explícita.
 
-| Capa | Qué hace | Tecnología |
-| --- | --- | --- |
-| Fuentes | Entregan los datos | GPS y apps, sensores IoT y OART, mapas y eventos, históricos y censo |
-| Ingesta | Recibe los datos, en vivo o por lotes | VerneMQ, Apache Kafka, Debezium, Airflow |
-| Cómputo | Limpia, cruza y analiza | Apache Flink (tiempo real), Apache Spark (lotes y modelos), dbt |
-| Almacenamiento | Guarda los datos en tres niveles de calidad: bronce, plata y oro | Apache Iceberg en Cloud Storage, Valkey, PostGIS, BigQuery |
-| Exposición | Entrega la información a las personas y aplicaciones | FastAPI, WebSockets, Superset, Grafana |
-| Seguridad y operación | Protege, monitorea y recupera | IAM, cifrado, Prometheus, OpenTofu |
+## Correrlo completo desde cero (batch + streaming + calidad + pruebas)
 
-## 📂 Qué hay en este repositorio
+Requisitos: Python 3.10+, Java 17, ~3 GB de disco y ~1 GB de datos crudos.
 
-El informe completo de la arquitectura está en [`docs/entrega1`](docs/entrega1/README.md):
+```bash
+pip install -r requirements.txt
+./run_all.sh                                      # descarga, batch, streaming, calidad y pruebas (≈ 8 min)
+python3 -m uvicorn src.api.main:app --port 8080   # API + tablero en http://localhost:8080  (docs en /docs)
+```
 
-1. [Contexto y supuestos](docs/entrega1/01-contexto-y-supuestos.md)
-2. [Fuentes de datos y cómo se integran](docs/entrega1/02-fuentes-e-integracion.md)
-3. [Diagrama de arquitectura de punta a punta](docs/entrega1/03-arquitectura-end-to-end.md)
-4. [Ingesta y almacenamiento](docs/entrega1/04-ingesta-y-storage.md)
-5. [Tecnologías elegidas y cómo escala en picos de demanda](docs/entrega1/05-stack-y-escalabilidad.md)
-6. [Costos](docs/entrega1/06-costos.md)
-7. [Recuperación ante desastres y alta disponibilidad](docs/entrega1/07-drp-ha.md)
-8. [Procesamiento, modelado y gobierno de datos](docs/entrega1/08-procesamiento-modelado-gobierno.md)
-9. [Otras regiones, interoperabilidad y conclusiones](docs/entrega1/09-regiones-interoperabilidad-conclusiones.md)
+Claves de demo: `X-API-Key: demo-lumina` (operador) y `demo-publica` (público).
 
-Si prefieres empezar por el diagrama, abre el documento 3.
+## Resultados de la última corrida
 
-## 🔎 Datos de referencia
+- 21.735.928 viajes válidos; 892.626 registros a cuarentena con su motivo.
+- Espera promedio 3,14 min (p90 6,07); velocidad en hora punta 20–21 km/h (el caso indica 24).
+- Tarifa de un viaje individual: 3,83 USD/km; costo de operar el vehículo: 2,43 USD/km; conducir un auto propio: 0,51 USD/km (AAA 2024).
+- Streaming: 17.349 solicitudes reales en 30 ventanas de 1 minuto; prueba de pico de 99.260 eventos en 19 s.
+- Plan diario: la línea base estacional (error 13,97 %) superó al modelo GBT (17,78 %) y fue la elegida.
+- Calidad: 10 de 11 controles OK y 1 aviso (27 % de los viajes por app no informa tiempo de espera).
 
-Para probar el diseño usamos conjuntos públicos de movilidad: NYC TLC Trip Record Data, Uber Movement, Array of Things y el censo del INE de Chile. Se asignan a una tabla de zonas de DataLandia para poder cruzarlos.
+El paquete de demo no incluye fact_viaje ni SILVER completos. Para las siete pruebas originales, ejecuta primero el procesamiento mensual con `bash run_all.sh`.
 
 ## 👥 Equipo (Grupo 6)
 
