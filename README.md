@@ -23,7 +23,8 @@ Lumina necesita decidir en tiempo real, planificar el día siguiente, informar a
 | **Planificación** | Plan de vehículos para el día siguiente, con dos modelos que compiten y gana el de menor error |
 | **Calidad y gobierno** | 10 de 11 controles de calidad en verde y el resto como aviso; cinco perfiles de acceso; datos personales enmascarados antes de guardarse |
 | **Costo de operar** | Unos USD 3.600 al mes, USD 0,00017 por viaje; con 10 veces el volumen, unos USD 33.400 al mes |
-| **Qué falta** | Desplegarlo en una cuenta real de Google Cloud: las plantillas están escritas, pero no se han comprobado |
+| **Comprobado en Google Cloud** | La API y el tablero se desplegaron en Cloud Run (servicio privado, `us-central1`) y responden con los datos reales; las capturas están en el informe, sección 10.3 |
+| **Qué falta** | Ejecutar en un proyecto real el resto de las plantillas de `gcp/` (Terraform, Dataflow, Composer y BigQuery): están escritas, pero no se han comprobado |
 
 ## 🚦 El reto
 
@@ -146,7 +147,7 @@ Claves de demostración: `X-API-Key: demo-lumina` (operador) y `demo-publica` (p
 
 Para repetir todo el proceso desde cero con los datos reales (descarga, lotes, tiempo real, calidad y pruebas, unos 8 minutos) hacen falta además Java 17 y unos 3 GB de disco: `pip install -r requirements.txt` y luego `./run_all.sh`. Para verlo en Google Cloud Shell, sin instalar nada, está `gcp/cloudshell_demo.sh`. Los detalles están en el [README de `lumina-datalandia/`](lumina-datalandia/README.md).
 
-> **Alcance:** el prototipo se ejecuta en un equipo local con los cuatro conjuntos de datos reales. Los archivos de `lumina-datalandia/gcp` (Terraform, Dataflow, Composer, BigQuery y los scripts de despliegue) no se han comprobado en una cuenta real de Google Cloud.
+> **Alcance:** el prototipo se ejecuta en un equipo local con los cuatro conjuntos de datos reales, y la API con el tablero también se desplegaron en Cloud Run. Las plantillas de `lumina-datalandia/gcp` para Terraform, Dataflow, Composer y BigQuery no se han comprobado en una cuenta real de Google Cloud.
 
 ## 🔎 Datos de referencia
 
