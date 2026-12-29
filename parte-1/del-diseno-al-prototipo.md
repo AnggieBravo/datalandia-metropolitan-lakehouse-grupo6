@@ -18,6 +18,7 @@ La **Entrega 1** propone la arquitectura que Lumina necesitaría en Google Cloud
 ## Qué está probado y qué no
 
 - **Se ejecutó** en un equipo local: la ingesta de las cuatro fuentes, el procesamiento por lotes y en tiempo real, el modelo en estrella, los controles de calidad, la API, el tablero y las pruebas. Los resultados ya procesados vienen en el repositorio, para poder ver la demostración sin repetir el proceso.
-- **No se ha desplegado** en un proyecto real de Google Cloud: las plantillas de `lumina-datalandia/gcp` (Terraform, Dataflow, Composer, BigQuery y los scripts de despliegue) están escritas, pero no se han ejecutado.
+- **Se desplegó en Google Cloud** la API y el tablero, en Cloud Run (servicio privado en `us-central1`, con `lumina-datalandia/gcp/deploy_cloudrun.sh`). Las capturas están en el informe de la parte 3, sección 10.3.
+- **No se ha ejecutado** el resto de las plantillas de `lumina-datalandia/gcp` (Terraform, Dataflow, Composer y BigQuery): están escritas, pero no se han probado en un proyecto real.
 - **Escala:** el prototipo procesa un mes de viajes reales (22,6 millones). La plataforma del diseño está dimensionada con la [calculadora de consumo](../parte-3/Lumina_Calculadora_de_Consumo.xlsx), que incluye escenarios de 3 y 10 veces el volumen.
 - **Unidad geográfica:** el prototipo cruza las fuentes por condado (8 condados de DataLandia, con una tabla de equivalencias declarada). El diseño trabaja con celdas H3 que se agrupan en zonas y condados, y el condado es el nivel más grueso de esa jerarquía.
